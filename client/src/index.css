@@ -1,0 +1,185 @@
+/* Leaflet CSS — @import must be at the very top, before @tailwind directives.
+   PostCSS requires all @import rules to precede other statements. */
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #0b1121;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0f1629;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a3a5c;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3450e0;
+  }
+}
+
+@layer components {
+  /* Sidebar */
+  .sidebar {
+    @apply fixed left-0 top-0 h-full w-60 bg-sidebar border-r border-border flex flex-col z-40;
+  }
+
+  /* Nav items */
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-2.5 mx-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-sidebar-hover transition-all duration-150 cursor-pointer;
+  }
+  .nav-item.active {
+    @apply text-white bg-navy-700 border border-navy-600;
+  }
+
+  /* Cards */
+  .card {
+    @apply bg-surface border border-border rounded-xl p-5;
+  }
+
+  .card-sm {
+    @apply bg-surface border border-border rounded-lg p-4;
+  }
+
+  /* Stat cards */
+  .stat-card {
+    @apply bg-surface border border-border rounded-xl p-5 flex flex-col gap-1;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 bg-navy-600 hover:bg-navy-500 text-white text-sm font-medium rounded-lg transition-colors duration-150;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 bg-surface-2 hover:bg-border text-slate-300 hover:text-white text-sm font-medium rounded-lg border border-border transition-colors duration-150;
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2 bg-red-900/30 hover:bg-red-800/40 text-red-400 hover:text-red-300 text-sm font-medium rounded-lg border border-red-800/50 transition-colors duration-150;
+  }
+
+  /* Status badges */
+  .badge-active {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-900/40 text-emerald-400 border border-emerald-800/50;
+  }
+  .badge-idle {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-900/40 text-amber-400 border border-amber-800/50;
+  }
+  .badge-offline {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800/60 text-slate-400 border border-slate-700/50;
+  }
+
+  /* Input fields */
+  .input {
+    @apply w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-navy-500 focus:ring-1 focus:ring-navy-500 transition-colors;
+  }
+
+  .label {
+    @apply block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider;
+  }
+
+  /* Table */
+  .table-row {
+    @apply border-b border-border hover:bg-surface-2 transition-colors;
+  }
+
+  /* Pulse dot */
+  .pulse-dot {
+    @apply w-2 h-2 rounded-full;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+}
+
+/* Leaflet overrides — keep markers visible */
+.leaflet-container {
+  background: #1a2340;
+  font-family: 'Inter', sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #1a2340;
+  border: 1px solid #2a3a5c;
+  border-radius: 12px;
+  color: #e2e8f0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.leaflet-popup-tip {
+  background: #2a3a5c;
+}
+
+.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+}
+
+.vehicle-marker-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid;
+  min-width: 300px;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: slideIn 0.25s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(120%); opacity: 0; }
+}
+
+.toast-enter { background: #064e3b; border-color: #065f46; }
+.toast-exit  { background: #450a0a; border-color: #7f1d1d; }
+.toast-warn  { background: #451a03; border-color: #78350f; }
+.toast-info  { background: #1e3a5f; border-color: #1e40af; }
