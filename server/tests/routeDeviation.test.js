@@ -29,6 +29,15 @@ describe('distanceToRoute', () => {
     expect(d).toBe(Infinity)
   })
 
+  test('returns ~0 when vehicle is on the line segment midpoint between two waypoints', () => {
+    const waypoints = [
+      { lat: 23.2500, lng: 77.4126 },
+      { lat: 23.2700, lng: 77.4126 },
+    ]
+    const d = distanceToRoute(23.2600, 77.4126, waypoints)
+    expect(d).toBeLessThan(5)
+  })
+
   test('returns positive distance when vehicle is off-route', () => {
     const waypoints = [
       { lat: 23.2599, lng: 77.4126 },

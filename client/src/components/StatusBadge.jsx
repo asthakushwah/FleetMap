@@ -1,23 +1,35 @@
 /**
- * StatusBadge.jsx — Reusable vehicle status indicator.
+ * StatusBadge.jsx — Consistent vehicle status indicator using centralized theme tokens.
  */
 import React from 'react'
 
-export default function StatusBadge({ status }) {
-  const classes = {
-    active:  'badge-active',
-    idle:    'badge-idle',
-    offline: 'badge-offline',
+export default function StatusBadge({ status, showLabel = true }) {
+  const normalized = status?.toLowerCase() || 'offline'
+
+  const configs = {
+    active: {
+      badge: 'badge-active',
+      dot: 'bg-status-active',
+      label: 'Active',
+    },
+    idle: {
+      badge: 'badge-idle',
+      dot: 'bg-status-warning',
+      label: 'Idle',
+    },
+    offline: {
+      badge: 'badge-offline',
+      dot: 'bg-status-offline',
+      label: 'Offline',
+    },
   }
-  const dots = {
-    active:  'bg-emerald-400',
-    idle:    'bg-amber-400',
-    offline: 'bg-slate-500',
-  }
+
+  const config = configs[normalized] || configs.offline
+
   return (
-    <span className={classes[status] || classes.offline}>
-      <span className={`w-1.5 h-1.5 rounded-full ${dots[status] || dots.offline} ${status === 'active' ? 'pulse-dot' : ''}`} />
-      {status}
+    <span className={config.badge}>
+      <span className={`inline-block rounded-full h-1.5 w-1.5 ${config.dot}`} />
+      {showLabel && <span>{config.label}</span>}
     </span>
   )
 }

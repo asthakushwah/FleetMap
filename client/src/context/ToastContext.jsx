@@ -1,79 +1,82 @@
 /**
- * ToastContext.jsx
- *
- * Global toast notification system. Components call useToast() to
- * show alerts. Toasts auto-dismiss after a configurable duration.
- *
- * The toast list lives here instead of in each component so that
- * Socket.IO event handlers (running in context) can trigger them
- * without prop-drilling.
+ * ToastContext.jsx — Sonner-powered toast notifications with deduplication & cockpit theme.
  */
-import React, { createContext, useContext, useState, useCallback } from 'react'
-import { X, CheckCircle, AlertTriangle, Info, XCircle } from 'lucide-react'
+import React, { createContext, useContext, useCallback, useRef } from 'react'
+import { Toaster, toast } from 'sonner'
+import { ArrowUpRight, AlertTriangle, Info, XCircle, CheckCircle2 } from 'lucide-react'
 
 const ToastContext = createContext(null)
 
-let toastId = 0
-
 const ICONS = {
-  enter: CheckCircle,
-  exit: XCircle,
-  warn: AlertTriangle,
-  info: Info,
+  success:  <CheckCircle2 size={16} className="text-[#B7F34A] shrink-0" />,
+  enter:    <ArrowUpRight size={16} className="text-[#27D9F2] shrink-0" />,
+  exit:     <AlertTriangle size={16} className="text-[#FBBF24] shrink-0" />,
+  warn:     <AlertTriangle size={16} className="text-[#FBBF24] shrink-0" />,
+  critical: <XCircle size={16} className="text-[#F87171] shrink-0" />,
+  error:    <XCircle size={16} className="text-[#F87171] shrink-0" />,
+  info:     <Info size={16} className="text-[#27D9F2] shrink-0" />,
 }
 
-const TOAST_CLASSES = {
-  enter: 'toast toast-enter',
-  exit: 'toast toast-exit',
-  warn: 'toast toast-warn',
-  info: 'toast toast-info',
-}
-
-function Toast({ toast, onRemove }) {
-  const Icon = ICONS[toast.type] || Info
-  return (
-    <div className={TOAST_CLASSES[toast.type] || TOAST_CLASSES.info}>
-      <Icon size={18} className="mt-0.5 shrink-0" />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-white leading-tight">{toast.title}</p>
-        {toast.message && (
-          <p className="text-xs text-slate-300 mt-0.5 leading-snug">{toast.message}</p>
-        )}
-      </div>
-      <button
-        onClick={() => onRemove(toast.id)}
-        className="shrink-0 text-slate-400 hover:text-white transition-colors"
-      >
-        <X size={14} />
-      </button>
-    </div>
-  )
+const BORDER_ACCENT = {
+  success:  'border-l-[3px] border-l-[#B7F34A]',
+  enter:    'border-l-[3px] border-l-[#27D9F2]',
+  exit:     'border-l-[3px] border-l-[#F59E0B]',
+  warn:     'border-l-[3px] border-l-[#F59E0B]',
+  critical: 'border-l-[3px] border-l-[#EF4444]',
+  error:    'border-l-[3px] border-l-[#EF4444]',
+  info:     'border-l-[3px] border-l-[#27D9F2]',
 }
 
 export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([])
+  const recentKeysRef = useRef(new Map())
 
-  const addToast = useCallback(({ title, message, type = 'info', duration = 5000 }) => {
-    const id = ++toastId
-    setToasts((prev) => [...prev, { id, title, message, type }])
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id))
-    }, duration)
+  const addToast = useCallback(({ title, message = '', type = 'info', duration = 4200 }) => {
+    const dedupeKey = `${type}|${title}|${message}`
+    const now = Date.now()
+    const prev = recentKeysRef.current.get(dedupeKey)
+
+    if (prev && now - prev.ts < 3500) {
+      recentKeysRef.current.set(dedupeKey, { id: prev.id, ts: now })
+      return prev.id
+    }
+
+    const opts = {
+      id: dedupeKey,
+      description: message || undefined,
+      duration,
+      icon: ICONS[type] || ICONS.info,
+      className: `!bg-[#101927] !border !border-[#293C56] !text-[#F3F7FC] !rounded-lg !shadow-popover ${
+        BORDER_ACCENT[type] || BORDER_ACCENT.info
+      }`,
+      descriptionClassName: '!text-[#91A2B7] !text-[11px]',
+    }
+
+    const id = toast(title, opts)
+    recentKeysRef.current.set(dedupeKey, { id, ts: now })
     return id
   }, [])
 
   const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id))
+    toast.dismiss(id)
   }, [])
 
   return (
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
-      <div className="toast-container">
-        {toasts.map((t) => (
-          <Toast key={t.id} toast={t} onRemove={removeToast} />
-        ))}
-      </div>
+      <Toaster
+        theme="dark"
+        position="top-right"
+        offset={{ top: 58, right: 16 }}
+        visibleToasts={4}
+        closeButton
+        toastOptions={{
+          style: {
+            background: '#101927',
+            border: '1px solid #293C56',
+            color: '#F3F7FC',
+          },
+        }}
+      />
     </ToastContext.Provider>
   )
 }
